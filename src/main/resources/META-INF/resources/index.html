@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quarkus Camel Chat</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        #chat-container { border: 1px solid #ccc; height: 400px; overflow-y: scroll; padding: 10px; margin-bottom: 10px; }
+        .message { margin-bottom: 10px; }
+        .user { color: blue; }
+        .bot { color: green; }
+        #input-container { display: flex; }
+        #message-input { flex-grow: 1; padding: 5px; }
+        button { padding: 5px 15px; }
+    </style>
+</head>
+<body>
+    <h1>Quarkus + Camel + Ollama Chat</h1>
+    <div id="chat-container"></div>
+    <div id="input-container">
+        <input type="text" id="message-input" placeholder="Type your message here..." onkeydown="if(event.key==='Enter') sendMessage()">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+
+    <script>
+        const chatContainer = document.getElementById('chat-container');
+        const messageInput = document.getElementById('message-input');
+
+        function appendMessage(sender, text) {
+            const div = document.createElement('div');
+            div.className = 'message ' + sender.toLowerCase();
+            div.innerHTML = `<strong>${sender}:</strong> ${text}`;
+            chatContainer.appendChild(div);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const text = messageInput.value.trim();
+            if (!text) return;
+
+            appendMessage('User', text);
+            messageInput.value = '';
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(text)
+                });
+                
+                if (response.ok) {
+                    const botText = await response.text();
+                    // If JSON was returned, it might be wrapped in quotes
+                    const cleanText = botText.startsWith('"') && botText.endsWith('"') ? JSON.parse(botText) : botText;
+                    appendMessage('Bot', cleanText);
+                } else {
+                    appendMessage('Bot', 'Error: ' + response.statusText);
+                }
+            } catch (error) {
+                appendMessage('Bot', 'Error: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>

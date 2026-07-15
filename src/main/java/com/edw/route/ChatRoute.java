@@ -20,12 +20,6 @@ public class ChatRoute extends RouteBuilder {
 
     @Override
     public void configure() throws Exception {
-        rest("/chat")
-            .post()
-                .consumes("application/json")
-                .produces("application/json")
-                .to("direct:chat");
-
         from("direct:chat")
             .log("Chat summary prompt: "+SUMMARY_PROMPT)
             .log("Chat received: ${body}")

@@ -1,5 +1,6 @@
 package com.edw.resource;
 
+import com.edw.model.ChatMessage;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.POST;
@@ -27,11 +28,11 @@ public class ChatResource {
     @Path("/chat")
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
-    public Response chat(String chatBody) {
+    public Response chat(ChatMessage chatMessage) {
         try {
-            String result = producerTemplate.requestBody("direct:chat", chatBody, String.class);
+            String result = producerTemplate.requestBody("direct:chat", chatMessage.getMessage(), String.class);
 
-            return Response.ok(result).build();
+            return Response.ok(new ChatMessage(result)).build();
         } catch (Exception e) {
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
                     .entity("{\"error\":\"Processing failed: " + e.getMessage() + "\"}")

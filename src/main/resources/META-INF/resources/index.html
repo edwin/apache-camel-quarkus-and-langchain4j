@@ -46,14 +46,12 @@
                 const response = await fetch('/chat', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(text)
+                    body: JSON.stringify({ message: text })
                 });
                 
                 if (response.ok) {
-                    const botText = await response.text();
-                    // If JSON was returned, it might be wrapped in quotes
-                    const cleanText = botText.startsWith('"') && botText.endsWith('"') ? JSON.parse(botText) : botText;
-                    appendMessage('Bot', cleanText);
+                    const json = await response.json();
+                    appendMessage('Bot', json.message);
                 } else {
                     appendMessage('Bot', 'Error: ' + response.statusText);
                 }

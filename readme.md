@@ -1,14 +1,23 @@
 # Apache Camel Quarkus and LangChain4j with Ollama
 
-This project demonstrates how to integrate **Apache Camel Quarkus** with **LangChain4j** to build a chat application powered by **Ollama**.
+This project demonstrates how to integrate **Apache Camel Quarkus** with **LangChain4j** to build a chat application powered by **Ollama**. It features a specialized assistant configured to respond concisely in Indonesian.
 
 ## Overview
 
-The application provides a simple chat interface where users can send messages to an LLM (Large Language Model) hosted on an Ollama server. It uses:
-- **Quarkus** as the underlying Java framework.
-- **Apache Camel** for routing and integration.
-- **LangChain4j** (via the Camel LangChain4j component) to interact with Ollama.
-- **Ollama** as the local LLM runner (via `quarkus-langchain4j-ollama`).
+The application provides a RESTful chat interface where users can send messages to a Large Language Model (LLM) hosted on an Ollama server. 
+
+Key technologies used:
+- **Quarkus 3.37.2**: The underlying Java framework.
+- **Apache Camel Quarkus**: For routing and integration.
+- **LangChain4j**: To interact with the LLM via the Camel LangChain4j component.
+- **Ollama**: Local LLM runner using the `quarkus-langchain4j-ollama` extension.
+- **Java 21**: The project's target runtime.
+
+## Assistant Persona
+
+The assistant is configured in `ChatRoute.java` with the following system prompt:
+- Always answer in **Indonesian Language**.
+- Always answer in a **concise** manner.
 
 ## Prerequisites
 
@@ -16,71 +25,63 @@ The application provides a simple chat interface where users can send messages t
 - **Maven 3.9.x** or higher.
 - **Ollama** installed and running.
   - Download from [ollama.com](https://ollama.com/).
-  - Pull the model used in this project: `ollama pull qwen2.5:7b` (or update `application.properties` to use your preferred model).
-  - Ensure your Ollama server is accessible (see `base-url` in Configuration).
+  - Pull the model used: `ollama pull qwen2.5:7b`.
+  - Ensure the Ollama server is accessible at the configured URL.
 
 ## Configuration
 
-The configuration is located in `src/main/resources/application.properties`.
+Configuration is located in `src/main/resources/application.properties`.
 
-Key properties:
-- `quarkus.langchain4j.ollama.base-url`: The URL where your Ollama instance is running (default: `http://192.168.8.140:11434`).
-- `quarkus.langchain4j.ollama.chat-model.model-id`: The model ID to use (default: `qwen2.5:7b`).
-- `quarkus.langchain4j.ollama.log-requests`: Enable request logging (default: `true`).
-- `quarkus.langchain4j.ollama.log-responses`: Enable response logging (default: `true`).
+| Property | Description | Default Value |
+|----------|-------------|---------------|
+| `quarkus.langchain4j.ollama.base-url` | Ollama instance URL | `http://192.168.8.140:11434` |
+| `quarkus.langchain4j.ollama.chat-model.model-id` | LLM Model ID | `qwen2.5:7b` |
+| `quarkus.langchain4j.ollama.log-requests` | Enable request logging | `true` |
+| `quarkus.langchain4j.ollama.log-responses` | Enable response logging | `true` |
 
 ## Running the Application
 
 ### Development Mode
 
-Run the following command to start the application in dev mode:
+Start the application in dev mode:
 
 ```shell
 mvn quarkus:dev
 ```
 
-Once started, you can access:
 - **Chat UI**: [http://localhost:8080/index.html](http://localhost:8080/index.html)
 - **Dev UI**: [http://localhost:8080/q/dev/](http://localhost:8080/q/dev/)
 
-### REST API
+### REST API Usage
 
-You can also interact with the chat via `POST` request:
+You can interact with the chat via `POST` request:
 
 ```shell
 curl -X POST http://localhost:8080/chat \
      -H "Content-Type: application/json" \
-     -d '{"message": "What is Apache Camel?"}'
+     -d '{"message": "Apa itu Apache Camel?"}'
 ```
 
-The response will be a JSON containing the LLM's answer:
-
+**Example Response:**
 ```json
-{"message": "Apache Camel is an open-source integration framework..."}
+{"message": "Apache Camel adalah framework integrasi open-source berbasis aturan."}
 ```
 
 ## Building
 
 ### JVM Bundle
-
-To build a runnable JAR:
-
 ```shell
 mvn package
 ```
 
 ### Native Executable
-
-To build a native executable (requires GraalVM):
-
 ```shell
 mvn package -Dnative
 ```
 
 ## Project Structure
 
-- `ChatMessage.java`: POJO for the chat message.
-- `ChatResource.java`: JAX-RS resource providing the `/chat` endpoint.
-- `ChatRoute.java`: Camel RouteBuilder defining the integration logic and the `langchain4j-chat` component.
-- `index.html`: A simple web-based chat interface.
-- `application.properties`: Configuration for Ollama and Camel.
+- `com.edw.model.ChatMessage`: Data model for messages.
+- `com.edw.resource.ChatResource`: JAX-RS endpoint providing `/chat`.
+- `com.edw.route.ChatRoute`: Camel route defining the LLM interaction logic and system prompt.
+- `src/main/resources/META-INF/resources/index.html`: Web interface for the chat.
